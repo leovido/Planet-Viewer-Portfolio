@@ -34,6 +34,8 @@ final class ModelExtensionsTests: XCTestCase {
 		XCTAssertEqual(planetListItem.title, "Tatooine")
 		XCTAssertEqual(planetListItem.description, "arid")
 		XCTAssertEqual(planetListItem.caption, "200000")
+		XCTAssertEqual(planetListItem.captionLabel, "POP: 200000")
+		XCTAssertEqual(planetListItem.captionIcon, "person.3.fill")
 	}
 	
 	func testPlanetListItemCardDisplayableWithDifferentData() {
@@ -130,6 +132,8 @@ final class ModelExtensionsTests: XCTestCase {
 		XCTAssertEqual(personListItem.title, "Luke Skywalker")
 		XCTAssertEqual(personListItem.description, "# of films: 3")
 		XCTAssertEqual(personListItem.caption, "blond")
+		XCTAssertEqual(personListItem.captionLabel, "Hair: blond")
+		XCTAssertNil(personListItem.captionIcon)
 	}
 	
 	func testPersonListItemCardDisplayableWithNoFilms() {
@@ -215,6 +219,8 @@ final class ModelExtensionsTests: XCTestCase {
 		// When & Then
 		XCTAssertEqual(filmListItem.description, "George Lucas")
 		XCTAssertEqual(filmListItem.caption, "1977-05-25")
+		XCTAssertEqual(filmListItem.captionLabel, "1977-05-25")
+		XCTAssertEqual(filmListItem.captionIcon, "film.fill")
 	}
 	
 	func testFilmListItemCardDisplayableWithDifferentData() {

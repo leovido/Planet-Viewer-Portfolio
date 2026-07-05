@@ -15,7 +15,7 @@ public struct FilmView: View {
 				ScrollView {
 					LazyVStack(spacing: 0) {
 						ForEach(viewModel.filmListItems) { film in
-							FilmCardView(model: film)
+							CardView(model: film)
 								.padding(.vertical, 4)
 						}
 					}
