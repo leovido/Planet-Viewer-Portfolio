@@ -1,6 +1,4 @@
 extension PlanetListItem: CardDisplayable {
-	public typealias Model = Self
-	
 	public var title: String {
 		return name
 	}
@@ -11,5 +9,13 @@ extension PlanetListItem: CardDisplayable {
 	
 	public var caption: String {
 		return population
+	}
+	
+	public var captionIcon: String? {
+		return "person.3.fill"
+	}
+	
+	public var captionLabel: String {
+		return "POP: \(caption)"
 	}
 }

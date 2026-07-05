@@ -1,6 +1,4 @@
 extension PersonListItem: CardDisplayable {
-	public typealias Model = Self
-	
 	public var title: String {
 		return name
 	}
@@ -11,5 +9,9 @@ extension PersonListItem: CardDisplayable {
 	
 	public var caption: String {
 		return hairColor
+	}
+	
+	public var captionLabel: String {
+		return "Hair: \(caption)"
 	}
 }

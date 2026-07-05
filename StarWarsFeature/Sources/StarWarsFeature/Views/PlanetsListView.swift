@@ -45,7 +45,7 @@ public struct PlanetsListView: View {
 						)
 					)
 				) {
-					PlanetCardView(model: planet)
+					CardView(model: planet)
 						.drawingGroup(opaque: true)
 				}
 				.padding(.vertical, 4)
@@ -55,7 +55,7 @@ public struct PlanetsListView: View {
 				NavigationLink(
 					destination: PersonDetailView()
 				) {
-					PersonCardView(model: person)
+					CardView(model: person)
 				}
 				.padding(.vertical, 4)
 			}

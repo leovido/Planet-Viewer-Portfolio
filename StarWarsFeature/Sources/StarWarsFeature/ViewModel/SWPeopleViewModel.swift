@@ -1,4 +1,3 @@
-import Combine
 import SwiftUI
 import Foundation
 
@@ -18,12 +17,13 @@ public final class SWPeopleViewModel: SWViewModelProtocol, ObservableObject {
 	@Published public var error: SWError?
 	@Published public var isLoading: Bool = false
 	
-	@Published public var peopleListItems: [PersonListItem] = []
+	/// Derived from `model` during rendering; no subscription needed.
+	public var peopleListItems: [PersonListItem] {
+		model.results.map { PersonListItem(from: $0.properties) }
+	}
 	
 	var inFlightTasks: [Action: Task<Void, Never>] = [:]
 	private let service: SWAPIProvider
-	
-	private(set) var cancellables: Set<AnyCancellable> = []
 	
 	deinit {
 		inFlightTasks.forEach { $0.value.cancel() }
@@ -40,14 +40,6 @@ public final class SWPeopleViewModel: SWViewModelProtocol, ObservableObject {
 		self.error = error
 		self.isLoading = isLoading
 		self.service = service
-		self.peopleListItems = model.results.map({ PersonListItem(from: $0.properties) })
-		
-		$model
-			.receive(on: DispatchQueue.main)
-			.sink { newModel in
-				self.peopleListItems = newModel.results.map({ PersonListItem(from: $0.properties) })
-			}
-			.store(in: &cancellables)
 	}
 	
 	public func dispatch(_ action: Action) async {
