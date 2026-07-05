@@ -1,6 +1,5 @@
 import SwiftUI
 import Foundation
-import Combine
 
 extension SWPlanetViewModel {
 	public enum Action: Hashable {
@@ -12,16 +11,18 @@ extension SWPlanetViewModel {
 }
 
 @MainActor
-public final class SWPlanetViewModel: ObservableObject {
+public final class SWPlanetViewModel: SWViewModelProtocol, ObservableObject {
 	@Published public var model: SWPlanetsResponse = .noop
 	@Published public var selectedPlanetDetail: PlanetDetail?
 	@Published public var error: SWError?
 	@Published public var isLoading: Bool = false
-	@Published public var planetListItems: [PlanetListItem] = []
 	
-	private(set) var cancellables: Set<AnyCancellable> = []
+	/// Derived from `model` during rendering; no subscription needed.
+	public var planetListItems: [PlanetListItem] {
+		model.planets.map { PlanetListItem(from: $0) }
+	}
 	
-	private var inFlightTasks: [Action: Task<Void, Never>] = [:]
+	var inFlightTasks: [Action: Task<Void, Never>] = [:]
 	private let service: SWAPIProvider
 	
 	deinit {
@@ -39,14 +40,6 @@ public final class SWPlanetViewModel: ObservableObject {
 		self.error = error
 		self.isLoading = isLoading
 		self.service = service
-		self.planetListItems = model.planets.map { PlanetListItem(from: $0) }
-		
-		$model
-			.receive(on: DispatchQueue.main)
-			.sink { newModel in
-				self.planetListItems = newModel.planets.map { PlanetListItem(from: $0) }
-			}
-			.store(in: &cancellables)
 	}
 	
 	public func dispatch(_ action: Action) async {
@@ -88,51 +81,5 @@ public final class SWPlanetViewModel: ObservableObject {
 			let response = try await self.service.fetchPlanets()
 			self.model = response
 		}
-	}
-}
-
-extension SWPlanetViewModel {
-	private func withTask(
-		for action: Action,
-		showLoading: Bool = false,
-		operation: @escaping () async throws -> Void
-	) async {
-		error = nil
-		
-		if let existingTask = inFlightTasks[action] {
-			existingTask.cancel()
-			inFlightTasks.removeValue(forKey: action)
-		}
-		
-		let task = Task { [weak self] in
-			guard let self = self else { return }
-			
-			do {
-				if showLoading {
-					self.isLoading = true
-				}
-				
-				try await operation()
-				
-				guard !Task.isCancelled else {
-					return
-				}
-				
-				self.isLoading = false
-				
-			} catch {
-				guard !Task.isCancelled else {
-					return
-				}
-				
-				self.error = SWError.message(error.localizedDescription)
-				self.isLoading = false
-			}
-		}
-		
-		inFlightTasks[action] = task
-		// Wait for task completion and then remove from dictionary
-		await task.value
-		inFlightTasks.removeValue(forKey: action)
 	}
 }
